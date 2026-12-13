@@ -1,0 +1,117 @@
+.fairness-report {
+  padding: 24px;
+  color: #293d33;
+}
+.report-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+.report-filters input {
+  width: 136px;
+  min-width: 0;
+  font-size: 12px;
+}
+.report-filters input,
+.fairness-report button {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid #cfdbd0;
+  border-radius: 7px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.report-filters input {
+  min-height: 32px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.report-filters-slot {
+  align-self: center;
+  margin-left: auto;
+}
+.report-filters-slot .report-filters {
+  margin: 0;
+}
+.fairness-report button {
+  cursor: pointer;
+}
+.report-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 24px 0;
+  color: #000;
+  font-size: 18px;
+}
+.report-summary > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.report-summary > div:nth-child(2) {
+  justify-content: center;
+  text-align: center;
+}
+.report-summary > div:last-child {
+  justify-content: flex-end;
+  text-align: right;
+}
+.report-summary dt::after {
+  content: ":";
+}
+.report-summary dd {
+  margin: 0;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.report-table-scroll {
+  overflow-x: auto;
+}
+.fairness-report table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.fairness-report th,
+.fairness-report td {
+  font-weight: 400;
+  padding: 16px 12px;
+  text-align: right;
+  border-bottom: 1px solid #e8eeea;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fairness-report th:first-child {
+  text-align: left;
+}
+.fairness-report thead th {
+  color: #75867a;
+  font-size: 12px;
+  font-weight: 400;
+}
+.fairness-report small {
+  display: block;
+  margin-top: 4px;
+  color: #75867a;
+  font-size: 11px;
+  font-weight: 400;
+}
+.report-empty {
+  padding: 32px 0;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .expense-panel .tabs {
+    flex-wrap: wrap;
+  }
+  .report-filters-slot {
+    flex-basis: 100%;
+    margin: 0 0 12px;
+  }
+  .fairness-report {
+    padding: 16px;
+  }
+}

@@ -1,0 +1,108 @@
+.carpool-credit-card,
+.trip-expenses section {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid #dbe5df;
+  border-radius: 12px;
+  background: #fff;
+  color: #293d33;
+}
+.carpool-credit-card h2,
+.trip-expenses h4 {
+  margin: 0 0 16px;
+}
+.carpool-credit-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 24px;
+}
+.carpool-credit-description p {
+  font-size: 13px;
+}
+.carpool-credit-card p,
+.trip-expenses p {
+  margin: 12px 0;
+  line-height: 1.5;
+}
+.carpool-table-scroll {
+  min-width: 0;
+  overflow-x: auto;
+}
+.carpool-credit-card table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.carpool-credit-card th,
+.carpool-credit-card td {
+  padding: 8px 10px;
+  text-align: right;
+  border-bottom: 1px solid #e8eeea;
+}
+.carpool-credit-card th:first-child {
+  text-align: left;
+}
+.carpool-credit-card td {
+  white-space: nowrap;
+}
+.carpool-credit-card small {
+  display: block;
+  color: #53665b;
+  margin-top: 2px;
+  font-size: 11px;
+}
+@media (max-width: 760px) {
+  .carpool-credit-card {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+.trip-expenses {
+  margin: 20px 0;
+}
+.trip-expense-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+  max-width: 560px;
+}
+.trip-expense-form label {
+  display: grid;
+  gap: 8px;
+}
+.trip-expense-form input,
+.trip-expense-form select {
+  min-width: 0;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #a6b9ac;
+  border-radius: 6px;
+  font: inherit;
+  box-sizing: border-box;
+}
+.trip-expenses button,
+.carpool-credit-card button {
+  padding: 10px 16px;
+  margin: 4px 8px 4px 0;
+  border: 1px solid #a6b9ac;
+  border-radius: 6px;
+  background: #fff;
+  color: #315c43;
+  font: inherit;
+  cursor: pointer;
+}
+.trip-expenses button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.trip-expense-list {
+  list-style: none;
+  padding: 0;
+}
+.trip-expense-list > li {
+  padding: 20px 0;
+  border-bottom: 1px solid #e8eeea;
+}
+.trip-expense-list ul {
+  padding-left: 20px;
+}

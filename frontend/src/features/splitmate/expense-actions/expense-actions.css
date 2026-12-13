@@ -1,0 +1,109 @@
+.expense-action-dialog {
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border: 1px solid #dce5dc;
+  border-radius: 16px;
+  padding: 28px;
+  background: #fff;
+  color: #283b32;
+  font-family: inherit;
+  box-shadow: 0 20px 70px #152c3033;
+}
+.expense-action-dialog::backdrop {
+  background: #152c3066;
+}
+.expense-action-dialog h2 {
+  margin: 0 0 20px;
+  font-size: 24px;
+}
+.expense-action-dialog p {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.expense-action-dialog fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.expense-action-dialog label {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+  font-weight: 600;
+}
+.expense-action-dialog input,
+.expense-action-dialog select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  font: inherit;
+  border: 1px solid #829c8d;
+  border-radius: 8px;
+  background: white;
+  color: #283b32;
+}
+.expense-action-dialog input[readonly] {
+  background: #eef2ee;
+}
+.expense-action-dialog .expense-action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+.expense-action-dialog button {
+  padding: 12px 18px;
+  font: inherit;
+  border: 1px solid #829c8d;
+  border-radius: 8px;
+  background: white;
+  color: #283b32;
+  cursor: pointer;
+}
+.expense-action-dialog .expense-action-primary {
+  background: #39745c;
+  color: white;
+}
+.expense-action-dialog .expense-action-danger {
+  background: #a52c30;
+  border-color: #a52c30;
+  color: white;
+}
+.expense-action-dialog button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.expense-action-dialog :focus-visible {
+  outline: 3px solid #245caa;
+  outline-offset: 3px;
+}
+.expense-action-dialog .expense-action-error {
+  color: #962226;
+}
+.expense-action-dialog .expense-action-hint {
+  color: #53675d;
+  font-size: 14px;
+}
+.expense-action-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.expense-action-row > button {
+  font: inherit;
+  padding: 8px 12px;
+  border: 1px solid #829c8d;
+  border-radius: 8px;
+  background: white;
+  color: #283b32;
+  cursor: pointer;
+}
+.expense-action-row > button:focus-visible {
+  outline: 3px solid #245caa;
+  outline-offset: 3px;
+}

@@ -1,0 +1,174 @@
+# Branch pushes run lint/build. Merge requests and the default branch also run tests.
+
+stages:
+  - lint
+  - build
+  - test
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    # Avoid duplicate pipelines: when a branch has an open MR, keep the MR
+    # pipeline and skip the ordinary branch-push pipeline for the same commit.
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH
+
+variables:
+  POSTGRES_USER: splitmate
+  POSTGRES_PASSWORD: devpassword
+  POSTGRES_DB: splitmate_test
+  # The service below is reachable at the hostname "postgres" -- the same
+  # database serves as both DATABASE_URL and TEST_DATABASE_URL in CI,
+  # unlike the local dev setup, which keeps them separate. See
+  # backend/tests/conftest.py.
+  DATABASE_URL: postgresql://splitmate:devpassword@postgres:5432/splitmate_test
+  TEST_DATABASE_URL: postgresql://splitmate:devpassword@postgres:5432/splitmate_test
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  npm_config_cache: "$CI_PROJECT_DIR/.cache/npm"
+
+# Jobs use the project runner configuration. Add runner tags if required.
+
+# Both images are pinned by digest, same as backend/Dockerfile and
+# frontend/Dockerfile, and resolved 2026-09-06 -- refresh with:
+#   docker pull <image> && docker inspect <image> --format '{{index .RepoDigests 0}}'
+# (this is the multi-arch manifest-list digest, not a single-platform
+# one, so it resolves correctly on GitLab's amd64 shared runners even
+# though it was resolved on an arm64 machine -- confirmed with
+# `docker buildx imagetools inspect <image>`.)
+.backend-job:
+  image: python:3.12.6-slim-bookworm@sha256:ad48727987b259854d52241fac3bc633574364867b8e20aec305e6e7f4028b26
+  cache:
+    key:
+      files:
+        - backend/requirements-dev.txt
+    paths:
+      - .cache/pip
+  before_script:
+    - cd backend
+    - pip install -r requirements-dev.txt
+
+.frontend-job:
+  image: node:20.18.1-bookworm-slim@sha256:b2c8e0eb8a6aeeae33b2711f8f516003e27ee45804e270468d937b3214f2f0cc
+  cache:
+    key:
+      files:
+        - frontend/package-lock.json
+    paths:
+      - .cache/npm
+  before_script:
+    - cd frontend
+    - npm ci
+
+backend-lint:
+  extends: .backend-job
+  stage: lint
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
+  script:
+    - ruff check .
+    - ruff format --check .
+    - python scripts/check_sql_safety.py app scripts
+
+# R1: reject stale merge requests and changes to migrations already in the
+# target branch. backend-test separately applies all migrations to a fresh DB.
+migration-check:
+  stage: lint
+  image: alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  variables:
+    GIT_DEPTH: "0"
+  before_script:
+    - apk add --no-cache git python3
+  script:
+    - python3 backend/scripts/check_migrations.py "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+
+frontend-lint:
+  extends: .frontend-job
+  stage: lint
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
+  script:
+    - npx biome check .
+
+frontend-build:
+  extends: .frontend-job
+  stage: build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
+  script:
+    # TypeScript checks types, then Vite creates the production frontend bundle.
+    - npm run build
+
+# Verify both Dockerfiles independently of the source lint/build/test jobs.
+# Rootless BuildKit needs a Docker-executor runner that permits user namespaces;
+# see docs/gitlab-setup.md. This job does not publish images or use Docker-in-Docker.
+docker-image-build:
+  stage: build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
+  image:
+    # Multi-platform index resolved 2026-11-02.
+    name: moby/buildkit:v0.34.1-rootless@sha256:f68752a5a94acfcdad2d07867b7075601a421638e17fc5f28efc1c814d0c4f89
+    entrypoint: [""]
+  parallel:
+    matrix:
+      - COMPONENT: [backend, frontend]
+  variables:
+    BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
+  script:
+    - >-
+      buildctl-daemonless.sh build
+      --frontend dockerfile.v0
+      --local context="$CI_PROJECT_DIR/$COMPONENT"
+      --local dockerfile="$CI_PROJECT_DIR/$COMPONENT"
+      --output type=oci,dest=/tmp/image.tar
+
+backend-test:
+  extends: .backend-job
+  stage: test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  services:
+    - postgres:16.4@sha256:e62fbf9d3e2b49816a32c400ed2dba83e3b361e6833e624024309c35d334b412
+  script:
+    - mkdir -p test-results
+    - pytest --cov=app --cov-fail-under=70 --cov-report=term-missing --cov-report=xml:test-results/backend-coverage.xml --junitxml=test-results/backend-junit.xml
+  coverage: '/TOTAL.*? (\d+(?:\.\d+)?%)$/'
+  artifacts:
+    when: always
+    paths:
+      - backend/test-results/backend-junit.xml
+      - backend/test-results/backend-coverage.xml
+    reports:
+      junit: backend/test-results/backend-junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: backend/test-results/backend-coverage.xml
+
+frontend-test:
+  extends: .frontend-job
+  stage: test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - mkdir -p test-results
+    - npm run coverage -- --reporter=default --reporter=junit --outputFile.junit=test-results/frontend-junit.xml --coverage.reporter=text --coverage.reporter=html --coverage.reporter=cobertura
+  coverage: '/All files[^|]*\|\s*(\d+(?:\.\d+)?)\s*\|/'
+  artifacts:
+    when: always
+    paths:
+      - frontend/test-results/frontend-junit.xml
+      - frontend/coverage/
+    reports:
+      junit: frontend/test-results/frontend-junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: frontend/coverage/cobertura-coverage.xml

@@ -1,0 +1,41 @@
+.record-expense-dialog {
+  width: min(92vw, 520px);
+  max-height: 85vh;
+  overflow: auto;
+  border: 1px solid #cfdbd0;
+  border-radius: 14px;
+  padding: 28px;
+  color: #263932;
+}
+.record-expense-dialog::backdrop {
+  background: rgb(21 35 28 / 42%);
+}
+.record-expense-dialog fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.record-expense-dialog label {
+  display: block;
+  margin: 14px 0 6px;
+  font-weight: 600;
+}
+.record-expense-dialog input,
+.record-expense-dialog select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #9aab9b;
+  border-radius: 7px;
+  font: inherit;
+}
+.record-expense-dialog p {
+  line-height: 1.5;
+}
+.record-expense-dialog .record-cancel {
+  margin-top: 12px;
+}
+.record-expense-dialog button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

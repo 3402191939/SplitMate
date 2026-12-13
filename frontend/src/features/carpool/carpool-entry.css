@@ -1,0 +1,32 @@
+.carpool-entry-form fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.carpool-entry-form label {
+  display: block;
+  margin: 14px 0 6px;
+  font-weight: 600;
+}
+.carpool-entry-form input,
+.carpool-entry-form select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid #9aab9b;
+  border-radius: 7px;
+  font: inherit;
+}
+.carpool-entry-form input[readonly] {
+  background: #f3f6f3;
+}
+.carpool-entry-form p,
+.carpool-entry-form li {
+  line-height: 1.5;
+}
+.carpool-entry-form output {
+  display: block;
+  margin-top: 14px;
+}
